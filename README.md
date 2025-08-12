@@ -1,6 +1,6 @@
 # Renamer
 
-A Rust command-line tool that copies and renames files based on mappings defined in a Microsoft Excel file.
+A Rust command-line tool that copies and renames files based on mappings defined in a Microsoft Excel file. Features both traditional CLI and modern Terminal User Interface (TUI) modes with native file and folder selection dialogs.
 
 ## Overview
 
@@ -22,24 +22,67 @@ The executable will be available at `target/release/renamer`.
 
 ## Usage
 
+The program can run in two modes: **Command Line Interface (CLI)** mode or **Terminal User Interface (TUI)** mode.
+
+### Command Line Interface (CLI) Mode
+
 ```bash
 renamer [OPTIONS] <EXCEL_FILE> <SOURCE_FOLDER> <TARGET_FOLDER>
 ```
 
-### Arguments
+#### Arguments
 
 - `<EXCEL_FILE>`: Path to the Excel file (.xlsx) containing the file mappings
 - `<SOURCE_FOLDER>`: Path to the folder containing the source files
 - `<TARGET_FOLDER>`: Path to the folder where files should be copied (created if it doesn't exist)
 
-### Options
+#### Options
 
 - `-s, --source-column <COLUMN>`: Source column designation (e.g., A, B, C, ..., AA, AB, etc.). Defaults to A
 - `-t, --target-column <COLUMN>`: Target column designation (e.g., A, B, C, ..., AA, AB, etc.). Defaults to B
 
+### Terminal User Interface (TUI) Mode
+
+```bash
+renamer --ui [OPTIONS] [EXCEL_FILE] [SOURCE_FOLDER] [TARGET_FOLDER]
+```
+
+When using the `--ui` flag, the program launches with a terminal-based user interface. All other arguments become optional and can be pre-filled by providing them on the command line, or entered interactively in the TUI.
+
+#### TUI Features
+
+- **Native File/Folder Selection**: Cross-platform dialogs for all path fields
+  - **Excel File Field**: File browser with .xlsx/.xls filtering
+  - **Source Folder Field**: Folder browser for source directory selection
+  - **Target Folder Field**: Folder browser for target directory selection
+  - **Auto-path completion**: Full absolute paths filled automatically
+  - **Error-free selection**: No typos in file paths
+
+- **Smart Field Types**: Different behaviors for different field types
+  - **Path Fields** (cyan highlight): Enter to browse, Backspace to clear, no typing
+  - **Column Fields** (yellow highlight): Type to edit, Backspace to delete characters
+  - **Action Buttons** (green/red): Enter to execute, arrow keys to navigate
+
+- **Interactive Interface Elements**:
+  - **Real-time Navigation**: ↑/↓ arrow keys between all fields and buttons
+  - **Launch Button**: Execute file renaming with progress feedback
+  - **Quit Button**: Safe exit with confirmation
+  - **Live Output Window**: Scrollable results display with process status
+  - **Context-sensitive Help**: Instructions update based on selected field
+
+- **Advanced Keyboard Controls**:
+  - `Enter`: Browse files/folders OR execute buttons OR close output
+  - `Backspace`: Clear path fields OR delete text in column fields  
+  - `Esc`: Exit program OR close output window
+  - `↑/↓`: Navigate fields/buttons OR scroll output content
+  - `q`: Instant quit from main interface
+  - `Typing`: Works only in column designation fields
+
 ### Examples
 
-#### Basic Usage (Default Columns A and B)
+#### CLI Mode Examples
+
+**Basic Usage (Default Columns A and B)**
 ```bash
 # Build the program
 cargo build --release
@@ -48,7 +91,7 @@ cargo build --release
 ./target/release/renamer mappings.xlsx ./source_files ./renamed_files
 ```
 
-#### Custom Column Selection
+**Custom Column Selection**
 ```bash
 # Use columns C (source) and D (target)
 ./target/release/renamer -s C -t D mappings.xlsx ./source_files ./renamed_files
@@ -60,11 +103,31 @@ cargo build --release
 ./target/release/renamer -s A -t AC mappings.xlsx ./source_files ./renamed_files
 ```
 
-#### One-time Development Run
+**One-time Development Run**
 ```bash
 # Using cargo run (slower, rebuilds if needed)
 cargo run -- mappings.xlsx ./source_files ./renamed_files
 cargo run -- -s C -t D mappings.xlsx ./source_files ./renamed_files
+```
+
+#### TUI Mode Examples
+
+**Launch TUI with Empty Fields**
+```bash
+# Launch interactive TUI
+./target/release/renamer --ui
+```
+
+**Launch TUI with Pre-filled Values**
+```bash
+# Launch TUI with pre-filled file paths
+./target/release/renamer --ui mappings.xlsx ./source_files ./renamed_files
+
+# Launch TUI with custom columns and pre-filled paths
+./target/release/renamer --ui -s C -t D mappings.xlsx ./source_files ./renamed_files
+
+# Using cargo run for development
+cargo run -- --ui mappings.xlsx ./source_files ./renamed_files
 ```
 
 ## Excel File Format
@@ -119,8 +182,30 @@ The program will exit with an error if:
 
 Individual file copy errors (like missing source files) are reported but don't stop the program from processing remaining files.
 
+## Technical Features
+
+### Core Functionality
+- **Excel Integration**: Reads .xlsx and .xls files using the `calamine` crate
+- **File Operations**: Safe copying with directory creation and error handling
+- **Column Flexibility**: Support for single (A-Z) and multi-letter (AA, AB, etc.) Excel columns
+- **Path Handling**: Cross-platform path resolution and validation
+- **Error Recovery**: Detailed error reporting with graceful failure handling
+
+### User Interface Modes
+- **CLI Mode**: Traditional command-line interface for automation and scripting
+- **TUI Mode**: Modern terminal interface with native OS integration
+- **Hybrid Support**: Can mix CLI arguments with TUI interaction
+
+### Cross-Platform Support
+- **Windows**: File Explorer and UNC path integration
+- **macOS**: Finder integration with full system dialog support  
+- **Linux**: GTK/KDE dialog support with desktop environment detection
+
 ## Dependencies
 
-- `calamine`: For reading Excel files
-- `clap`: For command-line argument parsing
-- `anyhow`: For error handling
+- `calamine`: For reading Excel files (.xlsx/.xls)
+- `clap`: For command-line argument parsing and help generation
+- `anyhow`: For comprehensive error handling and context
+- `ratatui`: For terminal user interface rendering and layout
+- `crossterm`: For cross-platform terminal manipulation and events
+- `rfd`: For native file and folder selection dialogs
